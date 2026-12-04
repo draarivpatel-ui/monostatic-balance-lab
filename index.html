@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:">
+  <title>MonostaticBalanceLab — Self-Righting Curvature &amp; Potential-Energy Sculpture CAD Kit</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./src/monostatic-math.js" defer></script>
+  <script src="./src/app.js" defer></script>
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">offline differential-geometry studio + local CAD kit</p>
+      <h1>MonostaticBalanceLab</h1>
+      <p class="tagline">A self-righting curvature and potential-energy sculpture kit: ballasted lower shell, hollow ribbed crown, exact planar support-function audit, and a flat-base inspection cradle.</p>
+    </div>
+    <div class="hero-card">
+      <span class="metric-label">exact reduced-model stability</span>
+      <strong>GM &gt; 0</strong>
+      <span class="metric-note">one stable minimum at θ=0, one unstable maximum at θ=π</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel audit-strip" aria-labelledby="audit-title">
+      <div class="section-heading">
+        <p class="eyebrow">exact stability certificate</p>
+        <h2 id="audit-title">Ballasted equilibrium audit</h2>
+      </div>
+      <div class="audit-grid">
+        <div class="audit-item"><span>centre of mass</span><strong id="zcm-readout">loading</strong></div>
+        <div class="audit-item"><span>metacentric height</span><strong id="gm-readout">loading</strong></div>
+        <div class="audit-item"><span>inversion barrier</span><strong id="barrier-readout">loading</strong></div>
+        <div class="audit-item"><span>curvature radius</span><strong id="curvature-readout">loading</strong></div>
+        <div class="audit-item wide"><span>self-test</span><strong id="selftest-readout">waiting</strong></div>
+      </div>
+      <p class="small-note">Support parameters: <span id="support-readout">loading</span>. The exact proof applies to the declared planar support-function model and mass budget, not to every possible impact of the decorative crown.</p>
+    </section>
+
+    <section class="studio-layout">
+      <aside class="panel controls" aria-labelledby="controls-title">
+        <p class="eyebrow">interactive bench</p>
+        <h2 id="controls-title">Release controls</h2>
+
+        <label class="control-label" for="release-angle">Release angle <output id="release-angle-value">-135°</output></label>
+        <input id="release-angle" type="range" min="-180" max="180" step="1" value="-135">
+
+        <label class="control-label" for="damping">Damping <output id="damping-value">1.15 s⁻¹</output></label>
+        <input id="damping" type="range" min="0.15" max="3.0" step="0.05" value="1.15">
+
+        <label class="check-row"><input id="show-crown" type="checkbox" checked> show crown rib schematic</label>
+        <label class="check-row"><input id="show-pins" type="checkbox" checked> show snap-alignment pin projection</label>
+
+        <div class="button-row">
+          <button type="button" id="release-button">Release</button>
+          <button type="button" id="play-pause">Pause roll</button>
+          <button type="button" id="reset-view" class="secondary">Reset</button>
+          <button type="button" id="run-selftest" class="secondary">Run self-test</button>
+        </div>
+
+        <div class="fact-grid compact-facts">
+          <div><span>angle</span><strong id="theta-readout">loading</strong></div>
+          <div><span>angular velocity</span><strong id="omega-readout">loading</strong></div>
+          <div><span>potential energy</span><strong id="energy-readout">loading</strong></div>
+        </div>
+        <div class="status-card compact">
+          <span class="metric-label">potential-height plot</span>
+          <canvas id="mini-energy-canvas" width="420" height="145" aria-label="compact potential energy plot"></canvas>
+        </div>
+      </aside>
+
+      <section class="panel canvas-panel" aria-labelledby="roll-title">
+        <div class="canvas-heading">
+          <div>
+            <p class="eyebrow">damped rigid-body visualization</p>
+            <h2 id="roll-title">Self-righting roll from any release angle</h2>
+          </div>
+          <p class="mechanism-note">The animation uses the exact potential derivative factorization with a visual inertia/damping reduction. It is a local mathematical visualization, not a physical performance claim.</p>
+        </div>
+        <canvas id="roll-canvas" width="980" height="640" aria-label="interactive canvas animation of a damped self-righting sculpture"></canvas>
+      </section>
+    </section>
+
+    <section class="panel" aria-labelledby="energy-title">
+      <div class="section-heading">
+        <p class="eyebrow">potential-energy landscape</p>
+        <h2 id="energy-title">U(θ) proves the reduced equilibrium structure</h2>
+        <p>For <code>h(θ)=R+εcos2θ</code> and <code>a=H0−z_CM</code>, the reduced potential height is <code>Y(θ)=h(θ)−a cosθ</code>. Its derivative factors exactly as <code>Y′(θ)=sinθ(a−4εcosθ)</code>. Because <code>a&gt;4ε</code>, the only stationary angles modulo 2π are 0 and π.</p>
+      </div>
+      <canvas id="energy-canvas" width="1100" height="390" aria-label="plot of gravitational potential energy versus release angle"></canvas>
+    </section>
+
+    <section class="panel" aria-labelledby="evolute-title">
+      <div class="section-heading inline-heading">
+        <div>
+          <p class="eyebrow">differential geometry</p>
+          <h2 id="evolute-title">Curvature radius and evolute caustic</h2>
+          <p>The convex support contour is recovered from its support function. The evolute is the locus of centres of curvature; its cusps make the changing local rolling geometry visible.</p>
+        </div>
+        <div class="button-row slim">
+          <button type="button" id="export-svg">Export deterministic SVG studio</button>
+        </div>
+      </div>
+      <canvas id="evolute-canvas" width="1100" height="390" aria-label="plot of support contour and curvature evolute caustic"></canvas>
+      <p id="export-status" class="small-note">SVG export is local-only and deterministic; nothing is uploaded.</p>
+    </section>
+
+    <section class="panel judge-panel" aria-labelledby="judge-title">
+      <div class="section-heading">
+        <p class="eyebrow">one-click exhibit mode</p>
+        <h2 id="judge-title">30-second judge demo</h2>
+        <p>The demo uses the same deterministic three-part sequence every time: self-righting motion, curvature caustic, then energy landscape. It can be cancelled or replayed locally.</p>
+      </div>
+      <div class="judge-controls">
+        <button type="button" id="judge-demo" class="judge-button">Start 30-second demo</button>
+        <button type="button" id="cancel-demo" class="secondary" disabled>Cancel</button>
+        <button type="button" id="replay-demo" class="secondary" disabled>Replay</button>
+        <div class="countdown" id="demo-countdown">Ready</div>
+      </div>
+      <div class="progress-shell" aria-hidden="true"><span id="demo-progress"></span></div>
+      <p id="demo-status" class="demo-status">Demo idle.</p>
+    </section>
+
+    <section class="panel math-panel" aria-labelledby="math-title">
+      <div class="section-heading">
+        <p class="eyebrow">made with math</p>
+        <h2 id="math-title">The exact facts used by this kit</h2>
+      </div>
+      <div class="math-grid">
+        <article>
+          <h3>Support function</h3>
+          <p><code>h(θ)=R+εcos2θ</code> defines a convex planar contour when <code>R&gt;3ε</code>. Here R=48 mm and ε=1.2 mm.</p>
+        </article>
+        <article>
+          <h3>Curvature</h3>
+          <p>The radius of curvature is <code>ρ=h+h″=R−3εcos2θ</code>, bounded between 44.4 and 51.6 mm.</p>
+        </article>
+        <article>
+          <h3>Equilibrium</h3>
+          <p><code>GM=ρ(0)−z_CM=a−4ε</code>. Positive GM means the upright equilibrium is a strict local minimum in the reduced model.</p>
+        </article>
+        <article>
+          <h3>Honest scope</h3>
+          <p>This is ballasted self-righting design mathematics. It is not a claim of homogeneous mono-monostatic Gömböc behaviour.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel print-panel" aria-labelledby="print-title">
+      <div class="section-heading">
+        <p class="eyebrow">local CAD artifacts</p>
+        <h2 id="print-title">Printable shell, crown, and inspection cradle</h2>
+      </div>
+      <div class="file-grid">
+        <div><strong>stl/lower_ballast_shell.stl</strong><span>high-fill lower shell with ballast cavity and three blind snap sockets</span></div>
+        <div><strong>stl/upper_ribbed_crown.stl</strong><span>hollow ribbed crown in inverted print orientation with integral annular snap pins</span></div>
+        <div><strong>stl/inspection_cradle.stl</strong><span>flat-base concave inspection/display cradle</span></div>
+      </div>
+      <p class="honesty-note">CAD-render-only honesty: self-righting requires low ballast or sufficiently dense bottom infill. This page does not claim that any physical part has been printed, measured, photographed, registered, or submitted. Snap clearances are design intents of at least 0.30 mm, not measured fits.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>MonostaticBalanceLab is local-only. No CDN, font service, analytics, network call, submission, registration, deployment, or external dependency is part of this artifact.</p>
+  </footer>
+</body>
+</html>

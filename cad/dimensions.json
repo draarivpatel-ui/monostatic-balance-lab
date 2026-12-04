@@ -1,0 +1,285 @@
+{
+  "artifacts": [
+    {
+      "bounds_mm": {
+        "x": [
+          -46.8,
+          46.8
+        ],
+        "y": [
+          -46.8,
+          46.8
+        ],
+        "z": [
+          -2.886579864025407e-15,
+          49.2
+        ]
+      },
+      "bytes": 1454784,
+      "components": 1,
+      "filename": "lower_ballast_shell.stl",
+      "sha256": "116c5f8b730447836a8a4874603404bcffa3a79af0bb324110e90a8bf137df9c",
+      "signed_volume_mm3": 139790.51831857554,
+      "size_mm": [
+        93.6,
+        93.6,
+        49.2
+      ],
+      "surface_area_mm2": 27122.19770276803,
+      "triangles": 29094,
+      "vertices": 14549
+    },
+    {
+      "bounds_mm": {
+        "x": [
+          -48.2,
+          48.2
+        ],
+        "y": [
+          -48.2,
+          48.2
+        ],
+        "z": [
+          0.0,
+          44.2
+        ]
+      },
+      "bytes": 2188884,
+      "components": 4,
+      "filename": "upper_ribbed_crown.stl",
+      "sha256": "87355a0d9a3a1fbb6db6193a7c5086d3859608aae11b87c34a129fde50276adf",
+      "signed_volume_mm3": 27521.707294953554,
+      "size_mm": [
+        96.4,
+        96.4,
+        44.2
+      ],
+      "surface_area_mm2": 27358.840866352377,
+      "triangles": 43776,
+      "vertices": 21890
+    },
+    {
+      "bounds_mm": {
+        "x": [
+          -55.0,
+          55.0
+        ],
+        "y": [
+          -55.0,
+          55.0
+        ],
+        "z": [
+          0.0,
+          12.0
+        ]
+      },
+      "bytes": 734484,
+      "components": 1,
+      "filename": "inspection_cradle.stl",
+      "sha256": "930a4cd1c4844549cba0be1575e2e9d0a2b026fc00126093d456c705c98437e2",
+      "signed_volume_mm3": 81333.4074462725,
+      "size_mm": [
+        110.0,
+        110.0,
+        12.0
+      ],
+      "surface_area_mm2": 23345.047939416876,
+      "triangles": 14688,
+      "vertices": 7346
+    }
+  ],
+  "assembly": {
+    "crown_print_orientation": "inverted bowl; flip before assembly",
+    "nominal_max_diameter_mm": 99.10000000000001,
+    "nominal_total_height_mm": 89.2,
+    "socket_centers_mm": [
+      [
+        39.8,
+        0.0
+      ],
+      [
+        -19.89999999999999,
+        34.467811070620655
+      ],
+      [
+        -19.900000000000016,
+        -34.46781107062065
+      ]
+    ]
+  },
+  "deterministic": true,
+  "honesty_note": "CAD mesh and mass-model audit only. Self-righting requires low ballast or sufficiently high bottom density; this is not a homogeneous mono-monostatic G\u00f6mb\u00f6c claim and no physical print is claimed.",
+  "parameters": {
+    "ballast_vertical_fill_fraction": 0.45,
+    "cavity_radius_mm": 28.0,
+    "cradle_ring_segments": 144,
+    "crown_height_mm": 40.0,
+    "crown_ring_segments": 144,
+    "design_scale": 1.0,
+    "lower_equator_radius_mm": 46.8,
+    "lower_height_mm": 49.2,
+    "lower_ring_segments": 144,
+    "pin_segments": 64,
+    "support_epsilon_mm": 1.2,
+    "support_radius_mm": 48.0
+  },
+  "schema": "MonostaticBalanceLab dimensions/v1",
+  "snap_fit": {
+    "bottom_travel_clearance_mm": 0.5999999999999996,
+    "minimum_radial_clearance_mm": 0.34999999999999964,
+    "nominal_barb_deflection_mm": 0.20000000000000018,
+    "pin_center_radius_mm": 39.8,
+    "pin_embed_mm": 0.35,
+    "pin_length_mm": 4.2,
+    "pin_total_length_mm": 4.55,
+    "radial_clearances_mm": {
+      "barb_groove": 0.34999999999999964,
+      "nose_bottom": 0.3999999999999999,
+      "stem_entry": 0.34999999999999964
+    },
+    "socket_center_radius_mm": 39.8,
+    "socket_depth_mm": 4.8
+  },
+  "stability_certificate": {
+    "cm_below_support_origin_a_exact": {
+      "decimal": 19.770011864812634,
+      "fraction": "7231150348343369/365763581619980"
+    },
+    "cm_below_support_origin_a_mm": 19.770011864812634,
+    "curvature_function": "Rho(theta)=h+hpp=R-3 epsilon cos(2 theta)",
+    "curvature_radius_at_zero_mm": 44.4,
+    "curvature_radius_max_mm": 51.6,
+    "curvature_radius_min_mm": 44.4,
+    "derivative_factorization": "Yprime(theta)=sin(theta)*(a-4 epsilon cos(theta))",
+    "epsilon_mm": 1.2,
+    "inverted_potential_height_mm": 68.97001186481263,
+    "mass_budget": {
+      "components": [
+        {
+          "centroid_z_mm": 30.01382982705388,
+          "centroid_z_mm_exact": {
+            "decimal": 30.01382982705388,
+            "fraction": "11224192583257/373967355980"
+          },
+          "density_g_mm3": 0.000682,
+          "mass_g": 95.38688249908236,
+          "name": "lower high-infill shell minus cavity and sockets",
+          "volume_coefficient": {
+            "decimal": 44519.923330952384,
+            "fraction": "18698367799/420000"
+          },
+          "volume_mm3": 139863.46407490084,
+          "weight_coefficient": {
+            "decimal": 30.362587711709523,
+            "fraction": "6376143419459/210000000000"
+          }
+        },
+        {
+          "centroid_z_mm": 20.369382369455362,
+          "centroid_z_mm_exact": {
+            "decimal": 20.369382369455362,
+            "fraction": "3627787/178100"
+          },
+          "density_g_mm3": 0.0048,
+          "fill_fraction": 0.45,
+          "fill_top_z_mm": 26.54,
+          "mass_g": 140.37178843449735,
+          "name": "settled ballast fill inside cavity",
+          "volume_coefficient": {
+            "decimal": 9308.693333333333,
+            "fraction": "698152/75"
+          },
+          "volume_mm3": 29244.12259052028,
+          "weight_coefficient": {
+            "decimal": 44.681728,
+            "fraction": "698152/15625"
+          }
+        },
+        {
+          "centroid_z_mm": 61.79334150597788,
+          "centroid_z_mm_exact": {
+            "decimal": 61.79334150597788,
+            "fraction": "3167049641/51252280"
+          },
+          "density_g_mm3": 0.0013888,
+          "mass_g": 37.269324408657894,
+          "name": "hollow ribbed crown shell including rib mass margin",
+          "volume_coefficient": {
+            "decimal": 8542.046666666667,
+            "fraction": "1281307/150"
+          },
+          "volume_mm3": 26835.631054621183,
+          "weight_coefficient": {
+            "decimal": 11.863194410666667,
+            "fraction": "278043619/23437500"
+          }
+        },
+        {
+          "centroid_z_mm": 47.21106447681193,
+          "centroid_z_mm_exact": {
+            "decimal": 47.21106447681193,
+            "fraction": "1090770099/23104120"
+          },
+          "density_g_mm3": 0.00124,
+          "mass_g": 0.5625239358623418,
+          "name": "three hollow annular crown snap pins",
+          "volume_coefficient": {
+            "decimal": 144.40075,
+            "fraction": "577603/4000"
+          },
+          "volume_mm3": 453.6483353728563,
+          "weight_coefficient": {
+            "decimal": 0.17905693,
+            "fraction": "17905693/100000000"
+          }
+        }
+      ],
+      "mass_model_note": "Exact for the declared idealized frustum/support/cavity mass budget; not a measurement of a physical print.",
+      "total_mass_g": 273.5905192780999,
+      "total_weight_coefficient": {
+        "decimal": 87.0865670523762,
+        "fraction": "18288179080999/210000000000"
+      },
+      "z_cm_exact": {
+        "decimal": 29.429988135187365,
+        "fraction": "10764417867359647/365763581619980"
+      },
+      "z_cm_mm": 29.429988135187365
+    },
+    "metacentric_height_gm_exact": {
+      "decimal": 14.970011864812635,
+      "fraction": "1095097031313493/73152716323996"
+    },
+    "metacentric_height_gm_mm": 14.970011864812635,
+    "potential_height_function": "Y(theta)=h(theta)-a cos(theta), a=H0-z_CM",
+    "radius_mm": 48.0,
+    "scope_note": "Exact planar support-function model of the ballasted effective convex envelope; not a claim of homogeneous G\u00f6mb\u00f6c behaviour or a full 3D impact/contact proof.",
+    "second_derivative": "Ysecond(theta)=-4 epsilon cos(2 theta)+a cos(theta)",
+    "stable_equilibrium_theta": 0.0,
+    "stable_second_derivative_mm": 14.970011864812635,
+    "support_function": "h(theta)=R+epsilon*cos(2 theta)",
+    "unique_equilibrium_ratio": 4.118752471835966,
+    "unique_equilibrium_ratio_a_over_4epsilon_exact": {
+      "decimal": 4.118752471835966,
+      "fraction": "7231150348343369/1755665191775904"
+    },
+    "unstable_equilibrium_theta": 3.141592653589793,
+    "unstable_second_derivative_mm": -24.570011864812635,
+    "upright_potential_height_mm": 29.429988135187365,
+    "upright_support_height_mm": 49.2,
+    "z_cm_exact": {
+      "decimal": 29.429988135187365,
+      "fraction": "10764417867359647/365763581619980"
+    },
+    "z_cm_mm": 29.429988135187365
+  },
+  "units": "mm",
+  "wall_audit": {
+    "crown_minimum_profile_radial_wall_mm": 2.5,
+    "crown_nominal_wall_requirement_mm": 2.4,
+    "lower_bottom_plug_mm": 8.0,
+    "lower_socket_outer_ligament_mm": 2.8999999999999986,
+    "minimum_designed_wall_mm": 2.4,
+    "pin_minimum_annular_wall_mm": 2.4
+  }
+}
