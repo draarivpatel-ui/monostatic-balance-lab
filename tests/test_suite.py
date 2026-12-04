@@ -319,7 +319,7 @@ class FitAndDesignAuditTests(unittest.TestCase):
     def test_snap_clearance_bounds(self):
         fit = self.metadata['snap_fit']
         clearances = fit['radial_clearances_mm']
-        self.assertGreaterEqual(fit['minimum_radial_clearance_mm'], 0.30)
+        self.assertGreaterEqual(fit['minimum_radial_clearance_mm'], 0.35 - 1e-9)
         self.assertGreaterEqual(clearances['stem_entry'], 0.35 - 1e-9)
         self.assertGreaterEqual(clearances['barb_groove'], 0.35 - 1e-9)
         self.assertGreaterEqual(clearances['nose_bottom'], 0.40 - 1e-9)

@@ -135,7 +135,7 @@ Designed radial snap clearances:
 stem entry   3.55 - 3.20 = 0.35 mm
 barb groove  4.10 - 3.75 = 0.35 mm
 nose bottom  3.40 - 3.00 = 0.40 mm
-minimum      0.35 mm >= 0.30 mm FDM design floor
+minimum      0.35 mm >= 0.35 mm FDM design floor
 bottom axial travel clearance: 4.80 - 4.20 = 0.60 mm
 ```
 
@@ -198,7 +198,7 @@ The suite verifies:
 - exact volume/centroid behaviour of the mass-model primitives,
 - binary STL byte structure, normal alignment, positive volume, watertight edge pairing, bed bounds, and print datums,
 - deterministic byte-identical regeneration,
-- snap clearances of at least `0.30 mm` radially and walls of at least `2.4 mm`,
+- snap clearances of at least `0.35 mm` radially and walls of at least `2.4 mm`,
 - offline CSP/dependency hygiene and headless-browser startup when Chrome is available,
 - documentation honesty, absence of fabricated physical-build claims, PII, and hardcoded local paths.
 

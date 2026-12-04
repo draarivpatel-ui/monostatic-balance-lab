@@ -73,7 +73,7 @@ CROWN_RIB_COUNT = 8
 CROWN_RIB_AMPLITUDE_MM = 1.35
 CROWN_SHELL_MIN_RADIAL_WALL_MM = 2.5
 FDM_MIN_WALL_MM = 2.4
-FDM_MIN_CLEARANCE_MM = 0.30
+FDM_MIN_CLEARANCE_MM = 0.35
 
 # Pin outer radius as a piecewise-linear profile in pin-local coordinates.
 # z=0 is the exposed nose/tip and z=PIN_LENGTH_MM is the crown root.

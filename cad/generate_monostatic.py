@@ -100,8 +100,8 @@ def generate(output_dir=DEFAULT_OUTPUT_DIR,
         raise ValueError('cradle_segments must be at least 72')
     fit = mp.socket_fit_audit()
     walls = mp.wall_audit()
-    if fit['minimum_radial_clearance_mm'] < p.FDM_MIN_CLEARANCE_MM:
-        raise AssertionError('snap-fit radial clearance fell below 0.30 mm')
+    if fit['minimum_radial_clearance_mm'] < p.FDM_MIN_CLEARANCE_MM - 1.0e-12:
+        raise AssertionError('snap-fit radial clearance fell below 0.35 mm')
     if walls['minimum_designed_wall_mm'] < p.FDM_MIN_WALL_MM:
         raise AssertionError('designed wall thickness fell below 2.4 mm')
     certificate = stability.stability_certificate()
