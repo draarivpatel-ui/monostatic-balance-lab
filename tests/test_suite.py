@@ -364,7 +364,22 @@ class OfflineStudioTests(unittest.TestCase):
         self.assertIn("connect-src 'none'", html)
         self.assertIn('src/monostatic-math.js', html)
         self.assertIn('src/app.js', html)
-        self.assertNotRegex(html, r'https?://')
+        social_meta = re.compile(
+            r'<meta (?:property|name)="(?:og|twitter):[^"]+" content="'
+            + re.escape('https://aariv.xyz/monostatic-balance-lab/')
+            + r'[^"]*">'
+        )
+        self.assertEqual(3, len(social_meta.findall(html)))
+        for marker in (
+            'property="og:title"',
+            'property="og:description"',
+            'property="og:url" content="https://aariv.xyz/monostatic-balance-lab/"',
+            'property="og:image" content="https://aariv.xyz/monostatic-balance-lab/docs/og-preview.png"',
+            'name="twitter:card" content="summary_large_image"',
+            'name="twitter:image" content="https://aariv.xyz/monostatic-balance-lab/docs/og-preview.png"',
+        ):
+            self.assertIn(marker, html)
+        self.assertNotRegex(social_meta.sub('', html), r'https?://')
         for asset in ['styles.css', 'src/monostatic-math.js', 'src/app.js']:
             self.assertTrue((ROOT / asset).is_file(), asset)
         scripts = re.findall(r'<script[^>]+src="([^"]+)"', html)
