@@ -70,8 +70,8 @@ Complete this section only with real measurements after printing. Do not invent 
 - Perimeters and infill for the lower shell: ______
 - Perimeters and infill for the crown: ______
 - Whether a brim, raft, or support setting was used: ______
-- Lower shell orientation and print time: ______
-- Crown orientation and print time: ______
+- Lower rolling-base and equator-shell orientations and print times: ______
+- Crown skirt and cap orientations and print times: ______
 - Cradle orientation and print time: ______
 - Any warping, stringing, elephant foot, bridging sag, layer separation, or support-scar problems: ______
 
@@ -83,10 +83,10 @@ Complete this section only after real assembly. Do not invent values.
 - Measured ballast mass before insertion: ______ g
 - How ballast was contained so it cannot spill, shift, or slosh: ______
 - Measured total assembled mass: ______ g
-- Measured pin stem diameter after printing: ______ mm
-- Measured socket mouth diameter after printing: ______ mm
-- Did all three pins enter their sockets without splitting the plastic? ______
-- Did the snap engagement feel secure? Describe without exaggeration: ______
+- Measured alignment-ring inner and outer diameters after printing: ______ mm
+- Measured stepped recess inner and outer diameters after printing: ______ mm
+- Did the separate alignment ring seat in both stepped recesses without force or interference? ______
+- Did the crown remain aligned under gravity and the documented assembly method? Describe without exaggeration: ______
 - Did you sand, ream, scale, or reprint any part? Explain exactly: ______
 - Did the crown align without rotation ambiguity? ______
 
@@ -97,7 +97,7 @@ Complete this section only after real assembly. Do not invent values.
 - Number of safe trials performed: ______
 - Did the object return upright? Describe the observed motion honestly: ______
 - How did motion change when ballast mass changed? ______
-- Did crown ribs or pins ever strike the surface? ______
+- Did crown ribs or the alignment joint ever strike the surface? ______
 - One measurement proving the printed object matches or differs from CAD: ______
 - One limitation discovered only through physical assembly or rolling: ______
 
@@ -117,15 +117,15 @@ Use only real photographs taken of the actual printed object. Generated renders 
 
 [INSERT REAL PHOTO 1 — LOWER SHELL BEFORE BALLAST]
 
-Caption prompt: Which cavity, socket, or print-orientation detail is visible? ______
+Caption prompt: Which cavity, seam, plug, or print-orientation detail is visible? ______
 
 [INSERT REAL PHOTO 2 — BALLAST AND SCALE MEASUREMENT]
 
 Caption prompt: What evidence documents the real ballast mass and containment? ______
 
-[INSERT REAL PHOTO 3 — CROWN PINS AND SNAP ALIGNMENT]
+[INSERT REAL PHOTO 3 — ALIGNMENT RING AND STEPPED RECESSES]
 
-Caption prompt: Which pin, clearance, or surface defect is visible? ______
+Caption prompt: Which ring, recess clearance, or surface defect is visible? ______
 
 [INSERT REAL PHOTO 4 — ROLLING OR SELF-RIGHTING TEST]
 
@@ -144,9 +144,9 @@ Complete every blank in the student author's own words:
 - Curvature: why `ρ=h+h″` matters: ______
 - Potential energy: how `U(θ)` shows stable and unstable equilibria: ______
 - Honest ballast boundary: why this is not a homogeneous Gömböc: ______
-- CAD design: ballast cavity, ribbed crown, snap pins, and cradle: ______
+- CAD design: split ballast cavity, ribbed crown, alignment ring, plug, and cradle: ______
 - Printing: real settings, problems, and measurements: ______
-- Assembly: real ballast containment and snap-fit evidence: ______
+- Assembly: real ballast containment, plug, adhesive, and alignment evidence: ______
 - Rolling test: comparison between physical motion and the mathematical animation: ______
 - Limitations: what the planar model and CAD did not predict: ______
 - Conclusion: what I learned and what I would redesign: ______

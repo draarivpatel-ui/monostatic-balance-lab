@@ -190,21 +190,18 @@ def _properties_from_coefficients(volume_coefficient, moment_coefficient):
 
 
 def cavity_volume_moment():
-    """Exact empty ballast-cavity volume/moment, including cone and cylinder."""
-    h_top = frac(p.LOWER_HEIGHT_MM)
-    radius = frac(p.CAVITY_RADIUS_MM)
-    z_wall = frac(p.CAVITY_WALL_BOTTOM_Z_MM)
-    z_apex = frac(p.CAVITY_APEX_Z_MM)
-    cylinder_height = h_top - z_wall
-    cone_height = z_wall - z_apex
-    if cylinder_height <= 0 or cone_height <= 0:
-        raise ValueError('bad cavity dimensions')
-    cylinder_volume = radius * radius * cylinder_height
-    cylinder_moment = radius * radius * (h_top * h_top - z_wall * z_wall) / 2
-    cone_volume = radius * radius * cone_height / 3
-    cone_centroid = z_apex + 3 * cone_height / 4
-    cone_moment = cone_volume * cone_centroid
-    return _properties_from_coefficients(cylinder_volume + cone_volume, cylinder_moment + cone_moment)
+    """Exact empty ballast-cavity volume/moment from the piecewise frustum profile."""
+    result = frustum_profile_volume_moment(p.CAVITY_PROFILE)
+    return _properties_from_coefficients(result['volume_coefficient'], result['moment_coefficient'])
+
+
+def _cavity_radius_exact(z_value):
+    z = frac(z_value)
+    points = [(frac(z0), frac(r0)) for z0, r0 in p.CAVITY_PROFILE]
+    for (z0, r0), (z1, r1) in zip(points, points[1:]):
+        if z0 <= z <= z1:
+            return r0 + (r1 - r0) * (z - z0) / (z1 - z0)
+    raise ValueError('z outside cavity profile')
 
 
 def ballast_fill_volume_moment(fill_fraction=p.BALLAST_VERTICAL_FILL_FRACTION):
@@ -213,82 +210,124 @@ def ballast_fill_volume_moment(fill_fraction=p.BALLAST_VERTICAL_FILL_FRACTION):
     if not 0 < fraction < 1:
         raise ValueError('fill fraction must lie strictly inside (0,1)')
     z_apex = frac(p.CAVITY_APEX_Z_MM)
-    z_wall = frac(p.CAVITY_WALL_BOTTOM_Z_MM)
     h_top = frac(p.LOWER_HEIGHT_MM)
-    radius = frac(p.CAVITY_RADIUS_MM)
     fill_height = fraction * (h_top - z_apex)
     z_fill = z_apex + fill_height
-    cone_height = z_wall - z_apex
-    volume = radius * radius * cone_height / 3
-    moment = volume * (z_apex + 3 * cone_height / 4)
-    if z_fill > z_wall:
-        cylinder_height = z_fill - z_wall
-        cylinder_volume = radius * radius * cylinder_height
-        volume += cylinder_volume
-        moment += radius * radius * (z_fill * z_fill - z_wall * z_wall) / 2
-    elif z_fill < z_wall:
-        raise ValueError('the default fill is expected to fill the entire conical floor')
-    result = _properties_from_coefficients(volume, moment)
-    result['fill_height_mm'] = float(fill_height)
-    result['fill_top_z_mm'] = float(z_fill)
-    result['fill_fraction'] = float(fraction)
-    return result
+    plug_bottom = h_top - frac(p.BALLAST_PLUG_THICKNESS_MM)
+    if z_fill > plug_bottom:
+        raise ValueError('declared ballast fill overlaps the containment plug zone')
+
+    truncated = [(z_apex, frac(0.0))]
+    for (z0, r0), (z1, r1) in zip(p.CAVITY_PROFILE, p.CAVITY_PROFILE[1:]):
+        z0 = frac(z0)
+        z1 = frac(z1)
+        r0 = frac(r0)
+        r1 = frac(r1)
+        if z1 <= z_apex or z0 >= z_fill:
+            continue
+        upper = min(z1, z_fill)
+        radius = r0 + (r1 - r0) * (upper - z0) / (z1 - z0)
+        if not truncated or truncated[-1][0] != upper:
+            truncated.append((upper, radius))
+    if len(truncated) < 2 or truncated[-1][0] != z_fill:
+        truncated.append((z_fill, _cavity_radius_exact(z_fill)))
+    result = frustum_profile_volume_moment(truncated)
+    properties = _properties_from_coefficients(result['volume_coefficient'], result['moment_coefficient'])
+    properties['fill_height_mm'] = float(fill_height)
+    properties['fill_top_z_mm'] = float(z_fill)
+    properties['fill_fraction'] = float(fraction)
+    return properties
 
 
-def socket_void_volume_moment():
-    """Exact combined void of the three blind snap sockets in lower coordinates."""
-    h_top = frac(p.LOWER_HEIGHT_MM)
-
-    def zz(depth):
-        return h_top - frac(depth)
-
-    # z-increasing radial profile from the socket bottom to its mouth.
-    profile = [
-        (zz(p.SOCKET_DEPTH_MM), p.SOCKET_BOTTOM_RADIUS_MM),
-        (zz(p.SOCKET_TAPER_END_MM), p.SOCKET_BOTTOM_RADIUS_MM),
-        (zz(p.SOCKET_TAPER_START_MM), p.SOCKET_GROOVE_RADIUS_MM),
-        (zz(p.SOCKET_GROOVE_START_MM), p.SOCKET_GROOVE_RADIUS_MM),
-        (zz(p.SOCKET_RIM_DEPTH_MM), p.SOCKET_ENTRY_RADIUS_MM),
-        (zz(0.0), p.SOCKET_ENTRY_RADIUS_MM),
-    ]
-    one = frustum_profile_volume_moment(profile)
-    volume = one['volume_coefficient'] * p.PIN_COUNT
-    moment = one['moment_coefficient'] * p.PIN_COUNT
+def annular_volume_moment(inner_radius, outer_radius, z_bottom, z_top):
+    """Exact pi-coefficients for a rectangular annular volume of revolution."""
+    ri = frac(inner_radius)
+    ro = frac(outer_radius)
+    z0 = frac(z_bottom)
+    z1 = frac(z_top)
+    if ro <= ri or z1 <= z0:
+        raise ValueError('bad annular volume dimensions')
+    volume = (ro * ro - ri * ri) * (z1 - z0)
+    moment = volume * (z0 + z1) / 2
     return _properties_from_coefficients(volume, moment)
 
 
+def cylinder_volume_moment(radius, z_bottom, z_top):
+    """Exact pi-coefficients for a cylindrical volume of revolution."""
+    r = frac(radius)
+    z0 = frac(z_bottom)
+    z1 = frac(z_top)
+    if r <= 0 or z1 <= z0:
+        raise ValueError('bad cylinder dimensions')
+    volume = r * r * (z1 - z0)
+    moment = volume * (z0 + z1) / 2
+    return _properties_from_coefficients(volume, moment)
+
+
+def lower_alignment_recess_void_volume_moment():
+    top = p.LOWER_HEIGHT_MM
+    return annular_volume_moment(
+        p.ALIGNMENT_RECESS_INNER_RADIUS_MM,
+        p.ALIGNMENT_RECESS_OUTER_RADIUS_MM,
+        top - p.ALIGNMENT_RECESS_DEPTH_MM,
+        top,
+    )
+
+
+def crown_alignment_recess_void_volume_moment():
+    return annular_volume_moment(
+        p.ALIGNMENT_RECESS_INNER_RADIUS_MM,
+        p.ALIGNMENT_RECESS_OUTER_RADIUS_MM,
+        0.0,
+        p.ALIGNMENT_RECESS_DEPTH_MM,
+    )
+
+
 def lower_structure_volume_moment():
-    """Exact lower solid before density scaling: half-oval minus cavity/sockets."""
+    """Exact lower solid before density scaling: half-oval minus cavity/recess."""
     outer = outer_half_oval_volume_moment()
     cavity = cavity_volume_moment()
-    sockets = socket_void_volume_moment()
+    recess = lower_alignment_recess_void_volume_moment()
     return _properties_from_coefficients(
-        outer['volume_coefficient'] - cavity['volume_coefficient'] - sockets['volume_coefficient'],
-        outer['moment_coefficient'] - cavity['moment_coefficient'] - sockets['moment_coefficient'],
+        outer['volume_coefficient'] - cavity['volume_coefficient'] - recess['volume_coefficient'],
+        outer['moment_coefficient'] - cavity['moment_coefficient'] - recess['moment_coefficient'],
     )
 
 
-def crown_shell_volume_moment():
-    """Exact local hollow crown shell volume/moment from frustum profiles."""
-    outer = frustum_profile_volume_moment(p.CROWN_OUTER_PROFILE)
-    inner = frustum_profile_volume_moment(p.CROWN_INNER_PROFILE)
+def crown_skirt_volume_moment():
+    """Exact hollow crown-skirt shell volume/moment in crown-local coordinates."""
+    outer = frustum_profile_volume_moment(p.CROWN_SKIRT_OUTER_PROFILE)
+    inner = frustum_profile_volume_moment(p.CROWN_SKIRT_INNER_PROFILE)
+    recess = crown_alignment_recess_void_volume_moment()
     return _properties_from_coefficients(
-        outer['volume_coefficient'] - inner['volume_coefficient'],
-        outer['moment_coefficient'] - inner['moment_coefficient'],
+        outer['volume_coefficient'] - inner['volume_coefficient'] - recess['volume_coefficient'],
+        outer['moment_coefficient'] - inner['moment_coefficient'] - recess['moment_coefficient'],
     )
 
 
-def pin_volume_moment():
-    """Exact local volume/moment of one hollow annular snap-alignment pin."""
-    outer = frustum_profile_volume_moment(p.PIN_OUTER_PROFILE)
-    bore_radius = frac(p.PIN_INNER_RADIUS_MM)
-    length = frac(p.PIN_TOTAL_LENGTH_MM)
-    bore_volume = bore_radius * bore_radius * length
-    bore_moment = bore_volume * length / 2
-    return _properties_from_coefficients(
-        outer['volume_coefficient'] - bore_volume,
-        outer['moment_coefficient'] - bore_moment,
+def crown_cap_volume_moment():
+    """Exact solid crown-cap envelope volume/moment in crown-local coordinates."""
+    result = frustum_profile_volume_moment(p.CROWN_CAP_OUTER_PROFILE)
+    return _properties_from_coefficients(result['volume_coefficient'], result['moment_coefficient'])
+
+
+def alignment_ring_volume_moment():
+    """Exact alignment-ring volume/moment in whole-sculpture assembly coordinates."""
+    center = frac(p.LOWER_HEIGHT_MM)
+    half = frac(p.ALIGNMENT_RING_THICKNESS_MM) / 2
+    return annular_volume_moment(
+        p.ALIGNMENT_RING_INNER_RADIUS_MM,
+        p.ALIGNMENT_RING_OUTER_RADIUS_MM,
+        center - half,
+        center + half,
     )
+
+
+def ballast_plug_volume_moment():
+    """Exact containment-plug volume/moment in whole-sculpture assembly coordinates."""
+    top = frac(p.LOWER_HEIGHT_MM)
+    thickness = frac(p.BALLAST_PLUG_THICKNESS_MM)
+    return cylinder_volume_moment(p.BALLAST_PLUG_RADIUS_MM, top - thickness, top)
 
 
 def default_mass_budget():
@@ -300,63 +339,41 @@ def default_mass_budget():
     """
     polymer = frac(p.POLYMER_DENSITY_G_MM3)
     lower_density = polymer * frac(p.LOWER_EFFECTIVE_INFILL_FRACTION)
-    crown_density = polymer * frac(p.CROWN_RIB_MASS_MARGIN)
+    crown_skirt_density = polymer * frac(p.CROWN_RIB_MASS_MARGIN)
+    crown_cap_density = polymer * frac(p.CROWN_CAP_EFFECTIVE_INFILL_FRACTION) * frac(p.CROWN_RIB_MASS_MARGIN)
     ballast_density = frac(p.BALLAST_BULK_DENSITY_G_MM3)
 
     lower = lower_structure_volume_moment()
     ballast = ballast_fill_volume_moment()
-    crown = crown_shell_volume_moment()
-    pin = pin_volume_moment()
+    skirt = crown_skirt_volume_moment()
+    cap = crown_cap_volume_moment()
+    ring = alignment_ring_volume_moment()
+    plug = ballast_plug_volume_moment()
 
     components = []
-    lower_weight = lower['volume_coefficient'] * lower_density
-    components.append({
-        'name': 'lower high-infill shell minus cavity and sockets',
-        'volume_coefficient': lower['volume_coefficient'],
-        'volume_mm3': lower['volume_mm3'],
-        'density_g_mm3': float(lower_density),
-        'weight_coefficient': lower_weight,
-        'mass_g': float(math.pi * lower_weight),
-        'centroid_z_mm_exact': lower['centroid_z'],
-        'centroid_z_mm': float(lower['centroid_z']),
-    })
-    ballast_weight = ballast['volume_coefficient'] * ballast_density
-    components.append({
-        'name': 'settled ballast fill inside cavity',
-        'volume_coefficient': ballast['volume_coefficient'],
-        'volume_mm3': ballast['volume_mm3'],
-        'density_g_mm3': float(ballast_density),
-        'weight_coefficient': ballast_weight,
-        'mass_g': float(math.pi * ballast_weight),
-        'centroid_z_mm_exact': ballast['centroid_z'],
-        'centroid_z_mm': float(ballast['centroid_z']),
-        'fill_top_z_mm': ballast['fill_top_z_mm'],
-        'fill_fraction': ballast['fill_fraction'],
-    })
-    crown_weight = crown['volume_coefficient'] * crown_density
-    crown_centroid_assembly = frac(p.LOWER_HEIGHT_MM) + crown['centroid_z']
-    components.append({
-        'name': 'hollow ribbed crown shell including rib mass margin',
-        'volume_coefficient': crown['volume_coefficient'],
-        'volume_mm3': crown['volume_mm3'],
-        'density_g_mm3': float(crown_density),
-        'weight_coefficient': crown_weight,
-        'mass_g': float(math.pi * crown_weight),
-        'centroid_z_mm_exact': crown_centroid_assembly,
-        'centroid_z_mm': float(crown_centroid_assembly),
-    })
-    pin_weight = pin['volume_coefficient'] * polymer
-    pin_centroid_assembly = frac(p.LOWER_HEIGHT_MM) - frac(p.PIN_LENGTH_MM) + pin['centroid_z']
-    components.append({
-        'name': 'three hollow annular crown snap pins',
-        'volume_coefficient': pin['volume_coefficient'] * p.PIN_COUNT,
-        'volume_mm3': pin['volume_mm3'] * p.PIN_COUNT,
-        'density_g_mm3': float(polymer),
-        'weight_coefficient': pin_weight * p.PIN_COUNT,
-        'mass_g': float(math.pi * pin_weight * p.PIN_COUNT),
-        'centroid_z_mm_exact': pin_centroid_assembly,
-        'centroid_z_mm': float(pin_centroid_assembly),
-    })
+
+    def add_component(name, properties, density, assembly_offset=0.0):
+        weight = properties['volume_coefficient'] * density
+        centroid = properties['centroid_z'] + frac(assembly_offset)
+        components.append({
+            'name': name,
+            'volume_coefficient': properties['volume_coefficient'],
+            'volume_mm3': properties['volume_mm3'],
+            'density_g_mm3': float(density),
+            'weight_coefficient': weight,
+            'mass_g': float(math.pi * weight),
+            'centroid_z_mm_exact': centroid,
+            'centroid_z_mm': float(centroid),
+        })
+
+    add_component('lower high-infill split shell minus cavity and alignment recess', lower, lower_density)
+    add_component('settled immobilized ballast fill inside cavity', ballast, ballast_density)
+    components[-1]['fill_top_z_mm'] = ballast['fill_top_z_mm']
+    components[-1]['fill_fraction'] = ballast['fill_fraction']
+    add_component('hollow ribbed crown skirt including rib mass margin', skirt, crown_skirt_density, p.LOWER_HEIGHT_MM)
+    add_component('solid-envelope crown cap at declared effective infill', cap, crown_cap_density, p.LOWER_HEIGHT_MM)
+    add_component('separate annular crown alignment ring', ring, polymer)
+    add_component('bonded ballast containment plug', plug, polymer)
 
     total_weight = sum(component['weight_coefficient'] for component in components)
     weighted_moment = sum(
@@ -371,7 +388,7 @@ def default_mass_budget():
         'total_mass_g': total_mass_g,
         'z_cm_exact': z_cm,
         'z_cm_mm': float(z_cm),
-        'mass_model_note': 'Exact for the declared idealized frustum/support/cavity mass budget; not a measurement of a physical print.',
+        'mass_model_note': 'Exact for the declared idealized frustum/support/cavity mass budget and declared infill ratios; not a measurement of a physical print.',
     }
 
 

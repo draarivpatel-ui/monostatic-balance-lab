@@ -2,8 +2,8 @@
 """Generate deterministic watertight binary STL files for MonostaticBalanceLab.
 
 Pure Python standard library only.  Dimensions are millimetres.  The default
-sculpture is approximately 96 mm in diameter and 89 mm tall in assembly, so
-all separate print artifacts fit inside a 180 x 180 mm bed footprint.
+sculpture is approximately 98 mm in diameter and 89 mm tall in assembly, and
+each print artifact fits inside a 180 x 180 mm bed footprint.
 """
 
 import argparse
@@ -78,6 +78,8 @@ def write_part(output_dir, filename, header, built):
     metrics = mesh_metrics(vertices, faces)
     if metrics['signed_volume_mm3'] <= 0.0:
         raise AssertionError(filename + ' has non-positive signed volume')
+    if metrics['components'] != 1:
+        raise AssertionError(filename + ' must contain exactly one connected shell')
     validate_bed_fit(filename, metrics)
     triangles = write_binary_stl(path, vertices, faces, header)
     if triangles != metrics['triangles']:
@@ -85,6 +87,7 @@ def write_part(output_dir, filename, header, built):
     metrics['sha256'] = sha256_file(path)
     metrics['bytes'] = path.stat().st_size
     metrics['filename'] = filename
+    metrics['print_orientation'] = built['print_orientation']
     return metrics
 
 
@@ -92,36 +95,46 @@ def generate(output_dir=DEFAULT_OUTPUT_DIR,
              lower_segments=p.LOWER_RING_SEGMENTS,
              crown_segments=p.CROWN_RING_SEGMENTS,
              cradle_segments=p.CRADLE_RING_SEGMENTS):
-    if lower_segments < 72 or lower_segments % p.PIN_COUNT:
-        raise ValueError('lower_segments must be at least 72 and divisible by 3')
+    if lower_segments < 72:
+        raise ValueError('lower_segments must be at least 72')
     if crown_segments < 72 or crown_segments % p.CROWN_RIB_COUNT:
         raise ValueError('crown_segments must be at least 72 and divisible by 8')
     if cradle_segments < 72:
         raise ValueError('cradle_segments must be at least 72')
-    fit = mp.socket_fit_audit()
+    fit = mp.alignment_fit_audit()
     walls = mp.wall_audit()
     if fit['minimum_radial_clearance_mm'] < p.FDM_MIN_CLEARANCE_MM - 1.0e-12:
-        raise AssertionError('snap-fit radial clearance fell below 0.35 mm')
+        raise AssertionError('alignment radial clearance fell below 0.35 mm')
+    if fit['maximum_rigid_insertion_interference_mm'] != 0.0:
+        raise AssertionError('alignment joint unexpectedly has snap interference')
     if walls['minimum_designed_wall_mm'] < p.FDM_MIN_WALL_MM:
-        raise AssertionError('designed wall thickness fell below 2.4 mm')
+        raise AssertionError('designed wall thickness fell below 1.8 mm')
     certificate = stability.stability_certificate()
     if certificate['metacentric_height_gm_mm'] <= 0.0:
         raise AssertionError('stability certificate does not have positive GM')
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    lower = mp.build_lower_shell(segments=lower_segments)
-    crown = mp.build_crown(segments=crown_segments)
+    lower_base = mp.build_lower_rolling_base(segments=lower_segments)
+    lower_equator = mp.build_lower_equator_shell(segments=lower_segments)
+    crown_skirt = mp.build_crown_lower_skirt(segments=crown_segments)
+    crown_cap = mp.build_crown_upper_cap(segments=crown_segments)
+    alignment_ring = mp.build_alignment_ring()
+    ballast_plug = mp.build_ballast_containment_plug()
     cradle = mp.build_cradle(segments=cradle_segments)
 
     artifacts = [
-        write_part(output_dir, 'lower_ballast_shell.stl', 'MonostaticBalanceLab lower high-fill ballast-cavity shell', lower),
-        write_part(output_dir, 'upper_ribbed_crown.stl', 'MonostaticBalanceLab hollow ribbed crown in inverted print orientation', crown),
+        write_part(output_dir, 'lower_rolling_base.stl', 'MonostaticBalanceLab inverted lower rolling base print piece', lower_base),
+        write_part(output_dir, 'lower_equator_shell.stl', 'MonostaticBalanceLab upright lower equator print piece', lower_equator),
+        write_part(output_dir, 'crown_lower_skirt.stl', 'MonostaticBalanceLab inverted hollow ribbed crown skirt', crown_skirt),
+        write_part(output_dir, 'crown_upper_cap.stl', 'MonostaticBalanceLab upright ribbed crown upper cap', crown_cap),
+        write_part(output_dir, 'alignment_ring.stl', 'MonostaticBalanceLab separate stepped-lip alignment ring', alignment_ring),
+        write_part(output_dir, 'ballast_containment_plug.stl', 'MonostaticBalanceLab bonded ballast containment plug', ballast_plug),
         write_part(output_dir, 'inspection_cradle.stl', 'MonostaticBalanceLab flat-base inspection cradle', cradle),
     ]
 
     metadata = {
-        'schema': 'MonostaticBalanceLab dimensions/v1',
+        'schema': 'MonostaticBalanceLab dimensions/v2',
         'deterministic': True,
         'units': 'mm',
         'parameters': {
@@ -131,14 +144,16 @@ def generate(output_dir=DEFAULT_OUTPUT_DIR,
             'ballast_vertical_fill_fraction': p.BALLAST_VERTICAL_FILL_FRACTION,
             'lower_height_mm': p.LOWER_HEIGHT_MM,
             'lower_equator_radius_mm': p.LOWER_EQUATOR_RADIUS_MM,
-            'cavity_radius_mm': p.CAVITY_RADIUS_MM,
+            'lower_split_z_mm': p.LOWER_SPLIT_Z_MM,
+            'cavity_profile': p.CAVITY_PROFILE,
             'crown_height_mm': p.CROWN_HEIGHT_MM,
+            'crown_split_z_mm': p.CROWN_SPLIT_Z_MM,
             'lower_ring_segments': lower_segments,
             'crown_ring_segments': crown_segments,
             'cradle_ring_segments': cradle_segments,
-            'pin_segments': p.PIN_SEGMENTS,
+            'alignment_ring_segments': p.RING_SEGMENTS,
         },
-        'snap_fit': fit,
+        'alignment_fit': fit,
         'wall_audit': walls,
         'stability_certificate': json_safe(certificate),
         'artifacts': artifacts,
@@ -148,10 +163,12 @@ def generate(output_dir=DEFAULT_OUTPUT_DIR,
                 p.LOWER_EQUATOR_RADIUS_MM,
                 max(radius for _z, radius in p.CROWN_OUTER_PROFILE) + p.CROWN_RIB_AMPLITUDE_MM,
             ),
-            'crown_print_orientation': crown['print_orientation'],
-            'socket_centers_mm': lower['socket_centers_mm'],
+            'lower_split_z_mm': p.LOWER_SPLIT_Z_MM,
+            'crown_split_z_mm': p.CROWN_SPLIT_Z_MM,
+            'alignment_ring_center_z_mm': p.LOWER_HEIGHT_MM,
+            'print_orientation_by_file': {artifact['filename']: artifact['print_orientation'] for artifact in artifacts},
         },
-        'honesty_note': 'CAD mesh and mass-model audit only. Self-righting requires low ballast or sufficiently high bottom density; this is not a homogeneous mono-monostatic Gömböc claim and no physical print is claimed.',
+        'honesty_note': 'CAD mesh and mass-model audit only. Self-righting requires low immobilized ballast or sufficiently high bottom density; this is not a homogeneous mono-monostatic Gömböc claim and no physical print is claimed.',
     }
     if output_dir.resolve() == DEFAULT_OUTPUT_DIR.resolve():
         metadata_path = CAD_DIR / 'dimensions.json'
@@ -165,7 +182,7 @@ def generate(output_dir=DEFAULT_OUTPUT_DIR,
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Generate MonostaticBalanceLab binary STL files with the Python standard library only.')
     parser.add_argument('--scale', type=float, default=1.0, help='uniform design scale factor (default 1.0; process clearance/wall minima are not scaled)')
-    parser.add_argument('--ballast-fill-fraction', type=float, default=p.BALLAST_VERTICAL_FILL_FRACTION, help='bottom-up cavity-height ballast fill fraction in (0,1)')
+    parser.add_argument('--ballast-fill-fraction', type=float, default=p.BALLAST_VERTICAL_FILL_FRACTION, help='bottom-up cavity-height ballast fill fraction in (0,1), below the plug zone')
     parser.add_argument('--output-dir', type=Path, default=DEFAULT_OUTPUT_DIR, help='STL output directory (default project stl/)')
     parser.add_argument('--lower-segments', type=int, default=p.LOWER_RING_SEGMENTS, help='lower shell angular segments (default 144)')
     parser.add_argument('--crown-segments', type=int, default=p.CROWN_RING_SEGMENTS, help='crown angular segments (default 144)')

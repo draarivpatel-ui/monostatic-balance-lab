@@ -12,79 +12,73 @@ SUPPORT_EPSILON_MM = 1.2
 LOWER_HEIGHT_MM = SUPPORT_RADIUS_MM + SUPPORT_EPSILON_MM
 LOWER_EQUATOR_RADIUS_MM = SUPPORT_RADIUS_MM - SUPPORT_EPSILON_MM
 
-# Ballast cavity.  The cavity is open at the top of the lower shell and is
-# covered by the crown after the user adds ballast.
-CAVITY_RADIUS_MM = 28.0
-CAVITY_WALL_BOTTOM_Z_MM = 18.0
-CAVITY_APEX_Z_MM = 8.0
+# Horizontal print split in lower-shell assembly coordinates.  At 20 mm the
+# outside slope of the support oval is shallow enough for the upper piece to
+# print upright, while the lower piece prints inverted on the split plane.
+LOWER_SPLIT_Z_MM = 20.0
 
-# Three-fold vertical snap-alignment system.
-PIN_CENTER_RADIUS_MM = 39.8
-PIN_COUNT = 3
-PIN_ANGLES_RAD = tuple(math.tau * index / PIN_COUNT for index in range(PIN_COUNT))
-PIN_STEM_RADIUS_MM = 3.20
-PIN_BARB_RADIUS_MM = 3.75
-PIN_NOSE_RADIUS_MM = 3.00
-PIN_INNER_RADIUS_MM = 0.60
-PIN_LENGTH_MM = 4.20
-PIN_EMBED_MM = 0.35
-PIN_TOTAL_LENGTH_MM = PIN_LENGTH_MM + PIN_EMBED_MM
-SOCKET_ENTRY_RADIUS_MM = 3.55
-SOCKET_GROOVE_RADIUS_MM = 4.10
-SOCKET_BOTTOM_RADIUS_MM = 3.40
-SOCKET_RIM_DEPTH_MM = 1.50
-SOCKET_GROOVE_START_MM = 1.90
-SOCKET_TAPER_START_MM = 3.80
-SOCKET_TAPER_END_MM = 4.50
-SOCKET_DEPTH_MM = 4.80
-SNAP_RADIAL_CLEARANCES_MM = {
-    'stem_entry': SOCKET_ENTRY_RADIUS_MM - PIN_STEM_RADIUS_MM,
-    'barb_groove': SOCKET_GROOVE_RADIUS_MM - PIN_BARB_RADIUS_MM,
-    'nose_bottom': SOCKET_BOTTOM_RADIUS_MM - PIN_NOSE_RADIUS_MM,
-}
-SNAP_DEFLECTION_MM = PIN_BARB_RADIUS_MM - SOCKET_ENTRY_RADIUS_MM
+# Piecewise-linear ballast cavity in lower-shell assembly coordinates.  The
+# lowest cone is shallow enough to be self-supporting when the rolling base is
+# printed inverted.  The wider upper funnel belongs only to the upright upper
+# shell piece, where its surface normal points upward.
+CAVITY_PROFILE = (
+    (2.4, 0.0),
+    (20.0, 14.0),
+    (28.0, 22.0),
+    (LOWER_HEIGHT_MM, 22.0),
+)
+CAVITY_RADIUS_MM = 22.0
+CAVITY_APEX_Z_MM = CAVITY_PROFILE[0][0]
 
-# Hollow ribbed crown profiles in crown assembly coordinates: z=0 is the
-# plane that seats on the lower shell, and positive z points toward the apex.
-# Adjacent straight segments are conical frusta in the exact mass model.
+# Separate flat alignment ring and matching annular recesses.  The ring is a
+# loose radial alignment feature, not a snap fit.  Each recess is larger by
+# 0.35 mm in radius on both cylindrical sides.
+ALIGNMENT_RING_INNER_RADIUS_MM = 40.0
+ALIGNMENT_RING_OUTER_RADIUS_MM = 43.0
+ALIGNMENT_RING_THICKNESS_MM = 3.0
+ALIGNMENT_RADIAL_CLEARANCE_MM = 0.35
+ALIGNMENT_RECESS_DEPTH_MM = 1.65
+ALIGNMENT_RECESS_INNER_RADIUS_MM = ALIGNMENT_RING_INNER_RADIUS_MM - ALIGNMENT_RADIAL_CLEARANCE_MM
+ALIGNMENT_RECESS_OUTER_RADIUS_MM = ALIGNMENT_RING_OUTER_RADIUS_MM + ALIGNMENT_RADIAL_CLEARANCE_MM
+ALIGNMENT_AXIAL_CLEARANCE_MM = 2.0 * ALIGNMENT_RECESS_DEPTH_MM - ALIGNMENT_RING_THICKNESS_MM
+
+# Removable ballast containment plug.  It is bonded or potted in place after
+# the builder fills and documents the ballast; it is not a snap fit.
+BALLAST_PLUG_RADIUS_MM = CAVITY_RADIUS_MM - 0.35
+BALLAST_PLUG_THICKNESS_MM = 4.0
+
+# Hollow lower crown skirt profiles in crown assembly coordinates.  z=0 is
+# the plane that seats on the lower shell and positive z points toward the
+# apex.  The skirt is split from the cap at 24 mm and prints inverted on that
+# flat split plane.  Its widest inner slope is below 45 degrees in that print
+# orientation, and the meridian wall is deliberately thicker than the process
+# floor.
 CROWN_HEIGHT_MM = 40.0
+CROWN_SPLIT_Z_MM = 24.0
 CROWN_OUTER_PROFILE = (
-    (0.0, 47.4),
-    (2.5, 48.2),
-    (5.0, 47.4),
+    (0.0, 48.0),
+    (5.0, 46.8),
     (12.0, 43.5),
     (20.0, 37.5),
+    (24.0, 34.5),
     (28.0, 28.0),
     (34.0, 16.0),
     (38.0, 6.0),
     (40.0, 4.0),
 )
-CROWN_INNER_PROFILE = (
-    (0.0, 35.8),
-    (3.5, 42.8),
-    (5.0, 44.8),
-    (12.0, 41.0),
-    (20.0, 35.0),
-    (28.0, 25.5),
-    (34.0, 13.5),
-    (37.0, 0.0),
+CROWN_SKIRT_OUTER_PROFILE = tuple(row for row in CROWN_OUTER_PROFILE if row[0] <= CROWN_SPLIT_Z_MM)
+CROWN_CAP_OUTER_PROFILE = tuple(row for row in CROWN_OUTER_PROFILE if row[0] >= CROWN_SPLIT_Z_MM)
+CROWN_SKIRT_INNER_PROFILE = (
+    (0.0, 36.0),
+    (6.0, 40.8),
+    (12.0, 40.2),
+    (20.0, 34.2),
+    (24.0, 31.0),
 )
 CROWN_RIB_COUNT = 8
-CROWN_RIB_AMPLITUDE_MM = 1.35
-CROWN_SHELL_MIN_RADIAL_WALL_MM = 2.5
-FDM_MIN_WALL_MM = 2.4
+CROWN_RIB_AMPLITUDE_MM = 1.0
+FDM_MIN_WALL_MM = 1.8
 FDM_MIN_CLEARANCE_MM = 0.35
-
-# Pin outer radius as a piecewise-linear profile in pin-local coordinates.
-# z=0 is the exposed nose/tip and z=PIN_LENGTH_MM is the crown root.
-PIN_OUTER_PROFILE = (
-    (0.0, PIN_NOSE_RADIUS_MM),
-    (0.30, 3.15),
-    (1.20, PIN_BARB_RADIUS_MM),
-    (1.50, PIN_BARB_RADIUS_MM),
-    (1.90, PIN_STEM_RADIUS_MM),
-    (PIN_TOTAL_LENGTH_MM, PIN_STEM_RADIUS_MM),
-)
 
 # Cradle dimensions.
 CRADLE_RADIUS_MM = 55.0
@@ -96,7 +90,7 @@ LOWER_ALPHA_SAMPLES = 73
 LOWER_RING_SEGMENTS = 144
 CROWN_PROFILE_SAMPLES_PER_SEGMENT = 9
 CROWN_RING_SEGMENTS = 144
-PIN_SEGMENTS = 64
+RING_SEGMENTS = 144
 CRADLE_RADIAL_SAMPLES = 49
 CRADLE_RING_SEGMENTS = 144
 
@@ -104,8 +98,9 @@ CRADLE_RING_SEGMENTS = 144
 # material properties.  Densities are g/mm^3 (0.001 g/mm^3 = 1 g/cm^3).
 POLYMER_DENSITY_G_MM3 = 0.00124       # nominal PLA-like solid polymer
 LOWER_EFFECTIVE_INFILL_FRACTION = 0.55
+CROWN_CAP_EFFECTIVE_INFILL_FRACTION = 0.30
 BALLAST_BULK_DENSITY_G_MM3 = 0.00480  # settled steel-shot bulk density assumption
-BALLAST_VERTICAL_FILL_FRACTION = 0.45
+BALLAST_VERTICAL_FILL_FRACTION = 0.70
 CROWN_RIB_MASS_MARGIN = 1.12
 
 # Optional uniform design scaling for command-line parametric regeneration.  The
@@ -118,26 +113,23 @@ if DESIGN_SCALE <= 0.0:
 if DESIGN_SCALE != 1.0:
     _SCALAR_LENGTH_NAMES = (
         'SUPPORT_RADIUS_MM', 'SUPPORT_EPSILON_MM', 'LOWER_HEIGHT_MM', 'LOWER_EQUATOR_RADIUS_MM',
-        'CAVITY_RADIUS_MM', 'CAVITY_WALL_BOTTOM_Z_MM', 'CAVITY_APEX_Z_MM',
-        'PIN_CENTER_RADIUS_MM', 'PIN_STEM_RADIUS_MM', 'PIN_BARB_RADIUS_MM', 'PIN_NOSE_RADIUS_MM',
-        'PIN_INNER_RADIUS_MM', 'PIN_LENGTH_MM', 'PIN_EMBED_MM', 'PIN_TOTAL_LENGTH_MM',
-        'SOCKET_ENTRY_RADIUS_MM', 'SOCKET_GROOVE_RADIUS_MM', 'SOCKET_BOTTOM_RADIUS_MM',
-        'SOCKET_RIM_DEPTH_MM', 'SOCKET_GROOVE_START_MM', 'SOCKET_TAPER_START_MM',
-        'SOCKET_TAPER_END_MM', 'SOCKET_DEPTH_MM',
-        'CROWN_HEIGHT_MM', 'CROWN_RIB_AMPLITUDE_MM', 'CROWN_SHELL_MIN_RADIAL_WALL_MM',
+        'LOWER_SPLIT_Z_MM', 'CAVITY_RADIUS_MM', 'CAVITY_APEX_Z_MM',
+        'ALIGNMENT_RING_INNER_RADIUS_MM', 'ALIGNMENT_RING_OUTER_RADIUS_MM',
+        'ALIGNMENT_RING_THICKNESS_MM', 'ALIGNMENT_RECESS_DEPTH_MM',
+        'BALLAST_PLUG_RADIUS_MM', 'BALLAST_PLUG_THICKNESS_MM',
+        'CROWN_HEIGHT_MM', 'CROWN_SPLIT_Z_MM', 'CROWN_RIB_AMPLITUDE_MM',
         'CRADLE_RADIUS_MM', 'CRADLE_HEIGHT_MM', 'CRADLE_CENTER_HEIGHT_MM',
     )
     for _name in _SCALAR_LENGTH_NAMES:
         globals()[_name] = globals()[_name] * DESIGN_SCALE
+    CAVITY_PROFILE = tuple((z * DESIGN_SCALE, r * DESIGN_SCALE) for z, r in CAVITY_PROFILE)
     CROWN_OUTER_PROFILE = tuple((z * DESIGN_SCALE, r * DESIGN_SCALE) for z, r in CROWN_OUTER_PROFILE)
-    CROWN_INNER_PROFILE = tuple((z * DESIGN_SCALE, r * DESIGN_SCALE) for z, r in CROWN_INNER_PROFILE)
-    PIN_OUTER_PROFILE = tuple((z * DESIGN_SCALE, r * DESIGN_SCALE) for z, r in PIN_OUTER_PROFILE)
-    SNAP_RADIAL_CLEARANCES_MM = {
-        'stem_entry': SOCKET_ENTRY_RADIUS_MM - PIN_STEM_RADIUS_MM,
-        'barb_groove': SOCKET_GROOVE_RADIUS_MM - PIN_BARB_RADIUS_MM,
-        'nose_bottom': SOCKET_BOTTOM_RADIUS_MM - PIN_NOSE_RADIUS_MM,
-    }
-    SNAP_DEFLECTION_MM = PIN_BARB_RADIUS_MM - SOCKET_ENTRY_RADIUS_MM
+    CROWN_SKIRT_OUTER_PROFILE = tuple((z * DESIGN_SCALE, r * DESIGN_SCALE) for z, r in CROWN_SKIRT_OUTER_PROFILE)
+    CROWN_CAP_OUTER_PROFILE = tuple((z * DESIGN_SCALE, r * DESIGN_SCALE) for z, r in CROWN_CAP_OUTER_PROFILE)
+    CROWN_SKIRT_INNER_PROFILE = tuple((z * DESIGN_SCALE, r * DESIGN_SCALE) for z, r in CROWN_SKIRT_INNER_PROFILE)
+    ALIGNMENT_RECESS_INNER_RADIUS_MM = ALIGNMENT_RING_INNER_RADIUS_MM - ALIGNMENT_RADIAL_CLEARANCE_MM
+    ALIGNMENT_RECESS_OUTER_RADIUS_MM = ALIGNMENT_RING_OUTER_RADIUS_MM + ALIGNMENT_RADIAL_CLEARANCE_MM
+    ALIGNMENT_AXIAL_CLEARANCE_MM = 2.0 * ALIGNMENT_RECESS_DEPTH_MM - ALIGNMENT_RING_THICKNESS_MM
 
 if 'MBL_BALLAST_FILL_FRACTION' in os.environ:
     BALLAST_VERTICAL_FILL_FRACTION = float(os.environ['MBL_BALLAST_FILL_FRACTION'])

@@ -6,13 +6,14 @@
     R: 48.0,
     EPS: 1.2,
     H0: 49.2,
-    zCm: 29.429988135187365,
-    massG: 273.5905192780999,
-    gm: 14.970011864812635,
+    zCm: 34.735137611034162,
+    massG: 292.4968857332883,
+    gm: 9.664862388965842,
     crownHeight: 40.0,
     lowerHeight: 49.2,
-    pinCenterRadius: 39.8,
-    pinLength: 4.2,
+    alignmentRingInnerRadius: 40.0,
+    alignmentRingOuterRadius: 43.0,
+    alignmentRingThickness: 3.0,
     gravityMeters: 9.80665
   };
   P.a = P.H0 - P.zCm;

@@ -57,7 +57,7 @@
         <input id="damping" type="range" min="0.15" max="3.0" step="0.05" value="1.15">
 
         <label class="check-row"><input id="show-crown" type="checkbox" checked> show crown rib schematic</label>
-        <label class="check-row"><input id="show-pins" type="checkbox" checked> show snap-alignment pin projection</label>
+        <label class="check-row"><input id="show-alignment" type="checkbox" checked> show annular alignment-ring projection</label>
 
         <div class="button-row">
           <button type="button" id="release-button">Release</button>
@@ -160,11 +160,15 @@
         <h2 id="print-title">Printable shell, crown, and inspection cradle</h2>
       </div>
       <div class="file-grid">
-        <div><strong>stl/lower_ballast_shell.stl</strong><span>high-fill lower shell with ballast cavity and three blind snap sockets</span></div>
-        <div><strong>stl/upper_ribbed_crown.stl</strong><span>hollow ribbed crown in inverted print orientation with integral annular snap pins</span></div>
+        <div><strong>stl/lower_rolling_base.stl</strong><span>inverted lower rolling base print piece with shallow ballast-cavity floor</span></div>
+        <div><strong>stl/lower_equator_shell.stl</strong><span>upright lower equator print piece with ballast funnel and stepped alignment recess</span></div>
+        <div><strong>stl/crown_lower_skirt.stl</strong><span>inverted hollow ribbed crown skirt on a flat split plane</span></div>
+        <div><strong>stl/crown_upper_cap.stl</strong><span>upright ribbed crown cap on a flat split plane</span></div>
+        <div><strong>stl/alignment_ring.stl</strong><span>separate flat annular stepped-lip alignment ring with 0.35 mm radial clearance</span></div>
+        <div><strong>stl/ballast_containment_plug.stl</strong><span>flat bonded plug for documented ballast containment</span></div>
         <div><strong>stl/inspection_cradle.stl</strong><span>flat-base concave inspection/display cradle</span></div>
       </div>
-      <p class="honesty-note">CAD-render-only honesty: self-righting requires low ballast or sufficiently dense bottom infill. This page does not claim that any physical part has been printed, measured, photographed, registered, or submitted. Snap clearances are design intents of at least 0.35 mm, not measured fits.</p>
+      <p class="honesty-note">CAD-render-only honesty: self-righting requires low ballast or sufficiently dense bottom infill. This page does not claim that any physical part has been printed, measured, photographed, registered, or submitted. The separate alignment ring has design radial clearance of 0.35 mm and zero snap interference; dimensions are design intents, not measured fits.</p>
     </section>
   </main>
 

@@ -5,8 +5,8 @@
   var math = global.MonostaticMath;
   var P = math.PARAMS;
   var CROWN_PROFILE = [
-    [0.0, 47.4], [2.5, 48.2], [5.0, 47.4], [12.0, 43.5],
-    [20.0, 37.5], [28.0, 28.0], [34.0, 16.0], [38.0, 6.0], [40.0, 0.0]
+    [0.0, 48.0], [5.0, 46.8], [12.0, 43.5], [20.0, 37.5],
+    [24.0, 34.5], [28.0, 28.0], [34.0, 16.0], [38.0, 6.0], [40.0, 4.0]
   ];
 
   var state = {
@@ -186,13 +186,13 @@
       ctx.restore();
     }
 
-    // Snap-pin schematic locations in the side projection.
-    if (byId('show-pins').checked) {
+    // Separate annular alignment-ring schematic in the side projection.
+    if (byId('show-alignment').checked) {
       [-1, 1].forEach(function eachSide(side) {
-        var root = bodyToWorld({ x: side * P.pinCenterRadius, z: 0 }, frame);
-        var tip = bodyToWorld({ x: side * P.pinCenterRadius, z: -P.pinLength }, frame);
-        line(ctx, project(root), project(tip), 'rgba(168,240,106,0.90)', 5);
-        line(ctx, project(root), project(tip), 'rgba(5,30,20,0.65)', 1.5);
+        var inner = bodyToWorld({ x: side * P.alignmentRingInnerRadius, z: 0 }, frame);
+        var outer = bodyToWorld({ x: side * P.alignmentRingOuterRadius, z: 0 }, frame);
+        line(ctx, project(inner), project(outer), 'rgba(168,240,106,0.90)', 5);
+        line(ctx, project(inner), project(outer), 'rgba(5,30,20,0.65)', 1.5);
       });
     }
 
@@ -409,7 +409,7 @@
       byId('demo-status').textContent = 'Demo 1/3: damped self-righting roll from a large release angle.';
       state.running = true;
       byId('show-crown').checked = true;
-      byId('show-pins').checked = true;
+      byId('show-alignment').checked = true;
     } else if (elapsed < 20) {
       byId('demo-status').textContent = 'Demo 2/3: curvature radius and evolute caustic of the exact support contour.';
       state.running = true;
