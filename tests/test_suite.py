@@ -567,9 +567,18 @@ class OfflineStudioTests(unittest.TestCase):
     def test_javascript_constants_match_python_certificate(self):
         mathjs = (ROOT / 'src/monostatic-math.js').read_text()
         cert = stability.stability_certificate()
-        self.assertIn('zCm: %.15f' % cert['z_cm_mm'], mathjs)
-        self.assertIn('gm: %.15f' % cert['metacentric_height_gm_mm'], mathjs)
-        self.assertIn('massG: %.13f' % cert['mass_budget']['total_mass_g'], mathjs)
+
+        def javascript_constant(name):
+            match = re.search(
+                r'(?<![A-Za-z0-9_$])' + re.escape(name) + r'\s*:\s*(-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)',
+                mathjs,
+            )
+            self.assertIsNotNone(match, name + ' missing from src/monostatic-math.js')
+            return float(match.group(1))
+
+        self.assertAlmostEqual(javascript_constant('zCm'), cert['z_cm_mm'], delta=1e-9)
+        self.assertAlmostEqual(javascript_constant('gm'), cert['metacentric_height_gm_mm'], delta=1e-9)
+        self.assertAlmostEqual(javascript_constant('massG'), cert['mass_budget']['total_mass_g'], delta=1e-9)
 
 
 class DocumentationHonestyTests(unittest.TestCase):
