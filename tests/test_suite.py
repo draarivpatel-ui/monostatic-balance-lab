@@ -527,6 +527,12 @@ class OfflineStudioTests(unittest.TestCase):
             + r'[^"]*">'
         )
         self.assertEqual(3, len(social_meta.findall(html)))
+        canonical_link = re.compile(
+            r'<link rel="canonical" href="'
+            + re.escape('https://aariv.xyz/monostatic-balance-lab/')
+            + r'" />'
+        )
+        self.assertEqual(1, len(canonical_link.findall(html)))
         for marker in (
             'property="og:title"',
             'property="og:description"',
@@ -536,7 +542,7 @@ class OfflineStudioTests(unittest.TestCase):
             'name="twitter:image" content="https://aariv.xyz/monostatic-balance-lab/docs/og-preview.png"',
         ):
             self.assertIn(marker, html)
-        self.assertNotRegex(social_meta.sub('', html), r'https?://')
+        self.assertNotRegex(canonical_link.sub('', social_meta.sub('', html)), r'https?://')
         for asset in ['styles.css', 'src/monostatic-math.js', 'src/app.js']:
             self.assertTrue((ROOT / asset).is_file(), asset)
         scripts = re.findall(r'<script[^>]+src="([^"]+)"', html)
